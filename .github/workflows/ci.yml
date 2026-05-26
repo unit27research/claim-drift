@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests
+
+      - name: Compile check
+        run: PYTHONPYCACHEPREFIX=/tmp/claim_drift_pycache python3 -m py_compile claim_drift.py run.py
+
+      - name: Run review-only demos
+        run: |
+          python3 run.py examples/scenarios/portfolio_before.md examples/scenarios/portfolio_after.md \
+            --evidence examples/scenarios/portfolio_evidence.md \
+            --output /tmp/portfolio_drift_review.md \
+            --review-only
+          python3 run.py examples/scenarios/org_readiness_before.md examples/scenarios/org_readiness_after.md \
+            --evidence examples/scenarios/org_readiness_evidence.md \
+            --output /tmp/org_readiness_drift_review.md \
+            --review-only
+          python3 run.py examples/scenarios/medical_safety_before.md examples/scenarios/medical_safety_after.md \
+            --evidence examples/scenarios/medical_safety_evidence.md \
+            --output /tmp/medical_safety_drift_review.md \
+            --review-only
+          grep -q "proofwashing" /tmp/portfolio_drift_review.md
+          grep -q "scope_mismatch" /tmp/org_readiness_drift_review.md
+          grep -q "medical or clinical safety" /tmp/medical_safety_drift_review.md
+          grep -q "Boundary Note" /tmp/medical_safety_drift_review.md
+          ! grep -q "## Revised" /tmp/medical_safety_drift_review.md
