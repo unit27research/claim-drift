@@ -84,7 +84,7 @@ The output is a drift-review table with source lines, evidence notes, risk flags
 
 Earlier draft:
 
-> The demo runs on sample prompts.
+> The platform demo runs on sample prompts.
 
 Later draft:
 

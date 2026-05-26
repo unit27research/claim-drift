@@ -5,7 +5,7 @@ from claim_drift import analyze_drift, extract_claims, render_markdown
 
 BEFORE = """# Draft
 
-The demo runs on sample prompts.
+The platform demo runs on sample prompts.
 
 The checklist covers basic review steps.
 """
@@ -64,6 +64,18 @@ class ClaimDriftTests(unittest.TestCase):
         self.assertIn("| before line | after line | before claim | after claim | drift type | risk flag | evidence note | suggested bounded wording | next verification step |", markdown)
         self.assertIn("## Boundary Note", markdown)
         self.assertNotIn("## Revised Draft", markdown)
+
+    def test_new_claim_without_overlap_is_not_matched_to_unrelated_prior_claim(self):
+        review = analyze_drift(
+            "The local parser handles two sample files.",
+            "Clinical safety is certified for hospital patients.",
+            "",
+        )
+
+        self.assertEqual(review["drifts"][0]["before_line"], "")
+        self.assertEqual(review["drifts"][0]["before_claim"], "No close prior claim found.")
+        self.assertIn("confidence_escalation", review["drifts"][0]["drift_type"])
+        self.assertIn("scope_mismatch", review["drifts"][0]["risk_flag"])
 
     def test_markdown_structures_are_skipped(self):
         text = """# Heading should be skipped

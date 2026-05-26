@@ -200,8 +200,6 @@ def match_before_claim(after_claim: Claim, before_claims: Iterable[Claim]) -> Op
         if score > best_score:
             best_claim = claim
             best_score = score
-    if best_score == 0 and before_claims:
-        return list(before_claims)[0]
     return best_claim
 
 
